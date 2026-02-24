@@ -3,7 +3,7 @@ import tensorflow as tf
 import numpy as np
 
 # Constants
-MODEL_DIR = "saved_model_v3"
+MODEL_PATH = "model_v3.keras"
 TFLITE_MODEL_PATH = "model_v3_quantized.tflite"
 REPRESENTATIVE_DATA_DIR = "data/val"
 IMG_SIZE = (224, 224)
@@ -23,10 +23,10 @@ def representative_data_gen():
         yield [img]
 
 def quantize_model():
-    print(f"Loading model via Keras from {MODEL_DIR}...")
+    print(f"Loading model via Keras from {MODEL_PATH}...")
     try:
-        # Load the model directly to avoid some 'from_saved_model' quirks
-        model = tf.keras.models.load_model(MODEL_DIR)
+        # Load the model directly
+        model = tf.keras.models.load_model(MODEL_PATH)
         converter = tf.lite.TFLiteConverter.from_keras_model(model)
         
         # Enable Standard Quantization (Dynamic Range)
@@ -47,7 +47,8 @@ def quantize_model():
         traceback.print_exc()
 
 if __name__ == "__main__":
-    if os.path.exists(MODEL_DIR):
+    if os.path.exists(MODEL_PATH):
         quantize_model()
     else:
-        print(f"Error: {MODEL_DIR} not found. Ensure training is complete.")
+        print(f"Error: {MODEL_PATH} not found. Ensure training is complete.")
+

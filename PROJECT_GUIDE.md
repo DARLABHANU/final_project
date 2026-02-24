@@ -22,6 +22,7 @@ The system uses a **Hybrid CNN-QNN Inspired Architecture** optimized for edge de
 2.  **Preprocessing**: Custom medical-grade normalization and handheld-specific augmentation (rotation, brightness, and contrast variability).
 3.  **Optimization**: **Dynamic Range Post-Training Quantization (PTQ)**. This reduces the model size from ~50MB to ~3.2MB without significant accuracy loss, ensuring it runs on devices with as little as 2GB RAM.
 4.  **Inference Pipeline**: A zero-latency TFLite interpreter bridge that functions entirely **offline**.
+5.  **External Entity Detection**: Dual-layer verification using **Confidence Thresholding (85%)** and optional **Explicit Negative Class** training to prevent misdiagnosis of non-medical images.
 
 ---
 

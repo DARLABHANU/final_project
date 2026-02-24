@@ -28,7 +28,8 @@ val_ds = build_dataset(VAL_DIR)
 test_ds = build_dataset(TEST_DIR)
 
 class_names = train_ds.class_names
-print(f"Classes found: {class_names}")
+num_classes = len(class_names)
+print(f"Classes found: {class_names} ({num_classes} classes)")
 
 # Performance optimization
 AUTOTUNE = tf.data.AUTOTUNE
@@ -46,7 +47,7 @@ data_augmentation = keras.Sequential([
 ])
 
 # Model Architecture (MobileNetV3Large for power-efficiency)
-def create_model():
+def create_model(num_classes):
     base_model = tf.keras.applications.MobileNetV3Large(
         input_shape=(224, 224, 3),
         include_top=False,
@@ -61,11 +62,11 @@ def create_model():
     x = layers.GlobalAveragePooling2D()(x)
     x = layers.Dropout(0.4)(x)
     x = layers.Dense(128, activation="relu")(x)
-    outputs = layers.Dense(3, activation="softmax")(x)
+    outputs = layers.Dense(num_classes, activation="softmax")(x)
     
     return keras.Model(inputs, outputs), base_model
 
-model, base_model = create_model()
+model, base_model = create_model(num_classes)
 
 # Metrics formulation (Critical for medical: RECALL is key)
 model.compile(
@@ -112,6 +113,12 @@ history_fine = model.fit(
 # Model Export (Keras 3 format)
 print("\nSaving model...")
 model.save("model_v3.keras")
+
+# Save class names for inference
+with open("classes.txt", "w") as f:
+    for name in class_names:
+        f.write(f"{name}\n")
+print(f"Class names saved to classes.txt: {class_names}")
 
 # --- QUANTIZATION (Directly from model object) ---
 print("\nStarting Quantization...")
